@@ -1,27 +1,27 @@
 # KBAI · Agentic RAG
 
-مشروع فريق من 8 أعضاء. المستخدم يرفع ملفات ويسأل عنها. النظام يقرر هل محتاج يسأل المستخدم للتوضيح، يجاوب من المعرفة العامة، أو يبحث في المستندات. في مسار المستندات، بيراجع كفاية الأدلة وبعدين يراجع الإجابة والمراجع قبل عرضها.
+An eight-member team project that builds a document question-answering system. Users upload documents and ask questions. The system decides whether to ask for clarification, answer from general knowledge, or search the uploaded documents. For document-based questions, it checks whether the evidence is sufficient and verifies the answer and its citations before displaying it.
 
-**حالة الريبو:** ده starter للشغل المتوازي. الجاهز دلوقتي هو عقود Python، التحقق من شكل الداتا، سجل الأدوات، ملفات بداية لكل Agent، وأمثلة واختبارات من غير إنترنت أو API key. منطق الوكلاء الحقيقي، الموديلات والواجهة والتقييم من مهام الأعضاء. ملفات التحويل الجامعي أمثلة تجريبية. الفريق يختار المجال والموديلات النهائية.
+This starter contains shared Python contracts, data validation, a tool registry, a module for each agent, and offline examples and tests. The team will implement the agents, integrate the models, build the GUI, and run the evaluation. The university transfer documents are sample fixtures. The team chooses the final knowledge base and models.
 
-## اختار فرعك
+## Team Branches
 
-كل الفروع بتبدأ من نفس الـcommit. كل عضو يشتغل على فرعه ويفتح Pull Request إلى `main`. الأدلة التالية موجودة على كل الفروع عشان تقدر تراجع الطرف اللي هيستلم منك.
+All member branches start from the same commit. Work on your assigned branch and open pull requests into `main`. Every branch includes all role guides so you can review how your work connects to other components.
 
-| العضو | المسؤولية | الفرع ودليل الشغل |
+| Member | Responsibility | Branch and role guide |
 |---|---|---|
-| 01 | Supervisor, الدمج والواجهة | [member/01-supervisor-gui](docs/roles/01-supervisor-gui.md) |
-| 02 | تحديد مسار السؤال | [member/02-router](docs/roles/02-router.md) |
-| 03 | تخطيط البحث وإعادة صياغة السؤال | [member/03-planner-rewriter](docs/roles/03-planner-rewriter.md) |
-| 04 | قراءة المستندات والفهرسة والبحث | [member/04-retriever-indexing](docs/roles/04-retriever-indexing.md) |
-| 05 | إعادة ترتيب المقاطع | [member/05-reranker](docs/roles/05-reranker.md) |
-| 06 | تقييم الأدلة وتحديد الناقص | [member/06-grader](docs/roles/06-grader.md) |
-| 07 | كتابة الإجابة وإدارة سجل المحادثة | [member/07-generator-memory](docs/roles/07-generator-memory.md) |
-| 08 | مراجعة الإجابة ومقارنة الأنظمة | [member/08-verifier-evaluation](docs/roles/08-verifier-evaluation.md) |
+| 01 | Supervisor, integration, and GUI | [member/01-supervisor-gui](docs/roles/01-supervisor-gui.md) |
+| 02 | Router | [member/02-router](docs/roles/02-router.md) |
+| 03 | Planner and Query Rewriter | [member/03-planner-rewriter](docs/roles/03-planner-rewriter.md) |
+| 04 | Retriever and indexing | [member/04-retriever-indexing](docs/roles/04-retriever-indexing.md) |
+| 05 | Reranker | [member/05-reranker](docs/roles/05-reranker.md) |
+| 06 | Evidence Grader | [member/06-grader](docs/roles/06-grader.md) |
+| 07 | Generator and conversation memory | [member/07-generator-memory](docs/roles/07-generator-memory.md) |
+| 08 | Verifier and evaluation | [member/08-verifier-evaluation](docs/roles/08-verifier-evaluation.md) |
 
-## أول تشغيل
+## Quick Start
 
-من جذر المشروع، استخدم Python 3.11 أو أحدث. أوامر Windows CMD التالية تختبر العقود وتولّد ملف الشرح للعضو 5 كمثال. استبدل رقم العضو والفرع بدورك. على Linux/macOS استخدم `python3` مكان `py`.
+Use Python 3.11 or later and run these commands from the repository root. This example uses Member 05. Replace the branch and test module with the ones for your role. On Linux or macOS, use `python3` in place of `py`.
 
 ```bat
 git switch member/05-reranker
@@ -30,31 +30,36 @@ py -m unittest tests.test_member_05 -v
 py scripts/handoff.py
 ```
 
-الأمر الأخير يقرأ الفرع الحالي ويكتب ملفًا مثل `.local/handoff-member-05.md`. ارفع الملف ده لـGPT، أو ارفع ملفات الفرع واذكر رقمك. الملف بيتولّد من نسخة الشغل الحالية وبيشمل الدور والعقود والكود والاختبار الخاصين بيك وأمثلة JSON. لو نزلت الفرع كـZIP من GitHub، استخدم `py scripts/handoff.py 05` وحدد رقمك صراحة. للرفع من أول مرة والمزامنة بعد الـPR، افتح [دليل Git](docs/GIT.md).
+The last command reads the current branch and writes a file such as `.local/handoff-member-05.md`. Attach it to GPT to share the project overview, your role guide, the shared contracts, JSON examples, and the current code and tests for your role.
 
-## دورة السؤال
+If you downloaded your branch as a ZIP from GitHub, pass your member number explicitly. For example, run `py scripts/handoff.py 05`.
 
-1. الـSupervisor يطلب قرار الـRouter. لو محتاج توضيح، يرجّع سؤال توضيحي وينهي الدور. لو السؤال عام، يمر بالـGenerator والـVerifier ويعرض إن الإجابة من المعرفة العامة.
-2. لو السؤال عن المستندات، الـSupervisor يشغّل الـPlanner للأسئلة المركبة والـRewriter عند الحاجة. بعد كده يطلب retrieval، ثم reranking، ثم grading.
-3. لو الأدلة ناقصة، يعيد البحث في الجزء الناقص ضمن حدود المحاولات. لو كافية، يمرر الأدلة المقبولة للـGenerator.
-4. الـVerifier يحدد هل الإجابة جاهزة، تحتاج إعادة صياغة بنفس الأدلة، أو تحتاج بحث جديد. عند الوصول للحدود يعرض النظام السبب المتاح للمستخدم.
+For publishing the repository, updating your branch, and opening a pull request, see the [Git guide](docs/GIT.md).
 
-## أماكن الشغل
+## How a Question Flows Through the System
 
-| المكان | هتلاقي فيه إيه؟ |
+1. The **Supervisor** calls the **Router**. If the question needs clarification, the system asks a follow-up question and ends the turn. General questions go through the **Generator** and **Verifier**, and the final response is labeled as general knowledge.
+2. For document-based questions, the Supervisor calls the **Planner** for complex questions and the **Query Rewriter** when the query needs clarification or reformulation. The **Retriever** finds candidate passages, the **Reranker** ranks them by relevance, and the **Grader** checks whether they cover the question.
+3. If the evidence is incomplete, the Supervisor searches for the missing information within the retry limits. If the evidence is sufficient, the Generator writes an answer using the accepted passages and cites them by chunk ID.
+4. The Verifier decides whether to accept the answer, revise it using the current evidence, or retrieve more evidence. When the system reaches its retry limits, it explains why it could not produce a verified answer.
+
+## Repository Structure
+
+| Path | Purpose |
 |---|---|
-| [kbai/contracts.py](kbai/contracts.py) و[شرح العقود](docs/CONTRACTS.md) | شكل الـState، مدخلات ومخرجات الوكلاء، والمراجع المشتركة |
-| [kbai/services.py](kbai/services.py) | عقود ربط الواجهة بالفهرس والذاكرة والمحادثة والتقييم |
-| [kbai/agents](kbai/agents/) | تسعة ملفات Python، واحد لكل Agent |
-| [أمثلة](examples/) و[اختبارات](tests/) | مستندات تجريبية، تبادل بيانات كامل، حالات بديلة، واختبارات لكل دور |
-| [docs/roles](docs/roles/) | أول مهمة، نطاق الملفات، وشروط قبول الـPR لكل عضو |
+| [`kbai/contracts.py`](kbai/contracts.py) and [contract guide](docs/CONTRACTS.md) | Shared state, agent inputs and outputs, and citation fields |
+| [`kbai/services.py`](kbai/services.py) | Interfaces that connect the GUI to the document index, conversation memory, chat, and evaluation |
+| [`kbai/agents/`](kbai/agents/) | Nine Python modules, one for each agent |
+| [`examples/`](examples/) | Sample documents, agent outputs, and edge cases for independent development |
+| [`tests/`](tests/) | Shared contract tests and a test module for each member |
+| [`docs/roles/`](docs/roles/) | Each member's first task, assigned files, and pull request acceptance criteria |
 
-## Course delivery checklist
+## Course Delivery Checklist
 
-- Python backend with a working desktop or web GUI. Six connected views: document management and counts, chat/history, inspectable sources, actual agent activity, retrieval settings, evaluation and failed cases.
-- PDF and TXT ingestion. Store ID, page when available, source text and metadata for overlapping chunks. Persist and reload a local index. Support document removal and rebuild when chunk settings change.
-- Implement cosine similarity, TF-IDF or BM25, Top-K and hybrid fusion manually. Handle empty input and zero vectors. Use a pretrained embedder and implement vector storage and agent orchestration within the project.
-- All nine agents have independent classes, structured outputs and a shared interface. Validate LLM JSON and tool calls. Apply bounded retries, evidence deduplication, a configurable context budget and session-isolated memory.
-- Use at least 20 meaningful documents and 20 test questions. Include answerable, multi-document, follow-up, ambiguous and unanswerable cases. Compare direct LLM, traditional RAG and agentic RAG on the same questions and models where applicable.
-- Show correctness against references and a documented rubric, faithfulness/citation validity, latency, agent calls, retrieval rounds and token usage when available. Show retrieval-specific metrics as N/A for direct LLM.
-- Raw model clients, pretrained inference, document parsers and GUI libraries are allowed. The assignment excludes LangChain, LangGraph, CrewAI, AutoGen and LlamaIndex. Model training is optional.
+- Build a Python backend and a working desktop or web GUI with six connected views for document management and counts, chat and history, source inspection, agent activity, retrieval settings, and evaluation with failed cases.
+- Support PDF and TXT ingestion. Split documents into overlapping chunks and store the document ID, chunk ID, source text, and page number when available. Save and reload the local index. Support document removal and index rebuilding when chunking settings change.
+- Implement cosine similarity, TF-IDF or BM25, Top-K ranking, and hybrid fusion manually. Handle empty inputs and zero vectors. Use a pretrained embedding model and implement vector storage and agent orchestration within the project.
+- Implement all nine agents as separate classes with a shared interface and structured outputs. Validate LLM-generated JSON and tool calls. Use bounded retries, deduplicate evidence, enforce a configurable context budget, and isolate conversation history by session.
+- Use at least 20 meaningful documents and 20 test questions. Cover answerable, multi-document, follow-up, ambiguous, and unanswerable questions. Compare Direct LLM, Traditional RAG, and Agentic RAG on the same questions and with the same models where applicable.
+- Report answer correctness using reference answers and a documented rubric. Measure faithfulness, citation validity, latency, agent calls, retrieval rounds, and token usage when available. Report retrieval-specific metrics as N/A for Direct LLM.
+- Use raw model clients, pretrained models for inference, document parsers, and GUI libraries as needed. The assignment excludes LangChain, LangGraph, CrewAI, AutoGen, and LlamaIndex. Model training is optional.
