@@ -1,0 +1,112 @@
+[
+  {
+    "member": "01",
+    "branch": "member/01-supervisor-gui",
+    "title": "Supervisor, integration & GUI",
+    "guide": "docs/roles/01-supervisor-gui.md",
+    "agents": [
+      "supervisor"
+    ],
+    "paths": [
+      "kbai/agents/supervisor.py",
+      "kbai/app/",
+      "tests/test_member_01.py"
+    ]
+  },
+  {
+    "member": "02",
+    "branch": "member/02-router",
+    "title": "Router",
+    "guide": "docs/roles/02-router.md",
+    "agents": [
+      "router"
+    ],
+    "paths": [
+      "kbai/agents/router.py",
+      "tests/test_member_02.py"
+    ]
+  },
+  {
+    "member": "03",
+    "branch": "member/03-planner-rewriter",
+    "title": "Planner & Query Rewriter",
+    "guide": "docs/roles/03-planner-rewriter.md",
+    "agents": [
+      "planner",
+      "query_rewriter"
+    ],
+    "paths": [
+      "kbai/agents/planner.py",
+      "kbai/agents/query_rewriter.py",
+      "tests/test_member_03.py"
+    ]
+  },
+  {
+    "member": "04",
+    "branch": "member/04-retriever-indexing",
+    "title": "Retriever & indexing",
+    "guide": "docs/roles/04-retriever-indexing.md",
+    "agents": [
+      "retriever"
+    ],
+    "paths": [
+      "kbai/agents/retriever.py",
+      "kbai/indexing/",
+      "tests/test_member_04.py"
+    ]
+  },
+  {
+    "member": "05",
+    "branch": "member/05-reranker",
+    "title": "Reranker",
+    "guide": "docs/roles/05-reranker.md",
+    "agents": [
+      "reranker"
+    ],
+    "paths": [
+      "kbai/agents/reranker.py",
+      "tests/test_member_05.py"
+    ]
+  },
+  {
+    "member": "06",
+    "branch": "member/06-grader",
+    "title": "Evidence Grader",
+    "guide": "docs/roles/06-grader.md",
+    "agents": [
+      "grader"
+    ],
+    "paths": [
+      "kbai/agents/grader.py",
+      "tests/test_member_06.py"
+    ]
+  },
+  {
+    "member": "07",
+    "branch": "member/07-generator-memory",
+    "title": "Generator & memory",
+    "guide": "docs/roles/07-generator-memory.md",
+    "agents": [
+      "generator"
+    ],
+    "paths": [
+      "kbai/agents/generator.py",
+      "kbai/memory/",
+      "tests/test_member_07.py"
+    ]
+  },
+  {
+    "member": "08",
+    "branch": "member/08-verifier-evaluation",
+    "title": "Verifier & evaluation",
+    "guide": "docs/roles/08-verifier-evaluation.md",
+    "agents": [
+      "verifier"
+    ],
+    "paths": [
+      "kbai/agents/verifier.py",
+      "kbai/evaluation/",
+      "tests/test_member_08.py"
+    ]
+  }
+]

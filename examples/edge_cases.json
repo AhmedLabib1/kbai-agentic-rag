@@ -1,0 +1,66 @@
+{
+  "clarify": {
+    "agent": "router",
+    "result": {
+      "route": "clarify",
+      "reason": "The policy is unspecified.",
+      "needs_plan": false,
+      "needs_rewrite": false,
+      "clarification_question": "Which application are you asking about?"
+    }
+  },
+  "general": {
+    "agent": "generator",
+    "result": {
+      "kind": "general",
+      "text": "General knowledge: a deadline is the last date for completing an action.",
+      "cited_chunk_ids": []
+    }
+  },
+  "missing_deadline": {
+    "agent": "grader",
+    "result": {
+      "verdict": "insufficient",
+      "accepted_chunk_ids": [
+        "sample-1-c1"
+      ],
+      "coverage": [
+        {
+          "subquestion": "Which documents are required for transfer?",
+          "supporting_chunk_ids": [
+            "sample-1-c1"
+          ]
+        },
+        {
+          "subquestion": "What is the transfer deadline?",
+          "supporting_chunk_ids": []
+        }
+      ],
+      "missing_information": [
+        "What is the transfer deadline?"
+      ]
+    }
+  },
+  "wrong_date": {
+    "agent": "verifier",
+    "result": {
+      "decision": "revise_answer",
+      "reason": "The draft says 16 July, while sample-2-c1 states 15 July."
+    }
+  },
+  "uncovered_date": {
+    "agent": "verifier",
+    "result": {
+      "decision": "retrieve_more",
+      "reason": "The accepted documents do not contain any date."
+    }
+  },
+  "finish": {
+    "agent": "supervisor",
+    "result": {
+      "next_agent": null,
+      "outcome": "insufficient_evidence",
+      "message": "The available evidence does not specify the deadline."
+    }
+  }
+}

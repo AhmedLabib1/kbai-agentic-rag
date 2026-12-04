@@ -1,0 +1,140 @@
+{
+  "session_id": "example-transfer",
+  "question": "Which documents do I need to transfer, and when is the deadline?",
+  "results": {
+    "supervisor": {
+      "next_agent": "router",
+      "outcome": null,
+      "message": "Classify the request."
+    },
+    "router": {
+      "route": "knowledge",
+      "reason": "It asks for two policy facts.",
+      "needs_plan": true,
+      "needs_rewrite": false,
+      "clarification_question": null
+    },
+    "planner": {
+      "subquestions": [
+        "Which documents are required for transfer?",
+        "What is the transfer deadline?"
+      ],
+      "search_queries": [
+        "transfer application documents",
+        "transfer deadline"
+      ]
+    },
+    "query_rewriter": {
+      "queries": [
+        "final submission date for transfer applications"
+      ]
+    },
+    "retriever": {
+      "hits": [
+        {
+          "chunk": {
+            "chunk_id": "sample-1-c1",
+            "doc_id": "sample-1",
+            "source_name": "transfer-guide.txt",
+            "page": null,
+            "text": "For a transfer request, submit a transcript and the signed transfer form."
+          },
+          "score": 0.83,
+          "matched_queries": [
+            "transfer application documents"
+          ]
+        },
+        {
+          "chunk": {
+            "chunk_id": "sample-3-c1",
+            "doc_id": "sample-3",
+            "source_name": "student-card.txt",
+            "page": null,
+            "text": "The student card desk opens at 9 a.m. on weekdays."
+          },
+          "score": 0.63,
+          "matched_queries": [
+            "transfer application documents"
+          ]
+        },
+        {
+          "chunk": {
+            "chunk_id": "sample-2-c1",
+            "doc_id": "sample-2",
+            "source_name": "transfer-calendar.txt",
+            "page": null,
+            "text": "The example transfer application deadline is 15 July."
+          },
+          "score": 0.61,
+          "matched_queries": [
+            "transfer deadline"
+          ]
+        }
+      ]
+    },
+    "reranker": {
+      "evidence": [
+        {
+          "chunk": {
+            "chunk_id": "sample-1-c1",
+            "doc_id": "sample-1",
+            "source_name": "transfer-guide.txt",
+            "page": null,
+            "text": "For a transfer request, submit a transcript and the signed transfer form."
+          },
+          "score": 0.94,
+          "matched_queries": [
+            "transfer application documents"
+          ]
+        },
+        {
+          "chunk": {
+            "chunk_id": "sample-2-c1",
+            "doc_id": "sample-2",
+            "source_name": "transfer-calendar.txt",
+            "page": null,
+            "text": "The example transfer application deadline is 15 July."
+          },
+          "score": 0.91,
+          "matched_queries": [
+            "transfer deadline"
+          ]
+        }
+      ]
+    },
+    "grader": {
+      "verdict": "sufficient",
+      "accepted_chunk_ids": [
+        "sample-1-c1",
+        "sample-2-c1"
+      ],
+      "coverage": [
+        {
+          "subquestion": "Which documents are required for transfer?",
+          "supporting_chunk_ids": [
+            "sample-1-c1"
+          ]
+        },
+        {
+          "subquestion": "What is the transfer deadline?",
+          "supporting_chunk_ids": [
+            "sample-2-c1"
+          ]
+        }
+      ],
+      "missing_information": []
+    },
+    "generator": {
+      "kind": "document",
+      "text": "Submit a transcript and signed transfer form [sample-1-c1]. The deadline is 15 July [sample-2-c1].",
+      "cited_chunk_ids": [
+        "sample-1-c1",
+        "sample-2-c1"
+      ]
+    },
+    "verifier": {
+      "decision": "pass",
+      "reason": "Both requested facts match the cited passages."
+    }
+  }
+}
