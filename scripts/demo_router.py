@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Interactive demo for Member 02 Router (real LLM prompt).
 
-Usage (from repo root):
-  export OPENAI_API_KEY=sk-...
-  # optional: export OPENAI_BASE_URL=https://api.openai.com/v1
-  # optional: export KBAI_MODEL=gpt-4o-mini
-  python scripts/demo_router.py
+Free Gemini setup (recommended):
+  1. Create a key at https://aistudio.google.com/apikey
+  2. export GEMINI_API_KEY='...'
+  3. python scripts/demo_router.py
+
+Optional:
+  export KBAI_MODEL=gemini-2.0-flash
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from kbai.llm import LLMError
 
 
 def main() -> int:
-    print("Member 02 · Router demo (LLM + prompt)")
+    print("Member 02 · Router demo (Gemini / LLM + prompt)")
     print("Type a question. Commands: /clear  /quit")
     print("History is kept in-session so follow-ups can be tested.\n")
 
@@ -49,7 +51,8 @@ def main() -> int:
             result = agent.execute(new_state("demo", question, history=history))
         except LLMError as exc:
             print(f"LLM error: {exc}")
-            print("Set OPENAI_API_KEY (and optional OPENAI_BASE_URL / KBAI_MODEL).\n")
+            print("Get a free Gemini key: https://aistudio.google.com/apikey")
+            print("Then: export GEMINI_API_KEY='...'\n")
             return 1
 
         print(json.dumps(result, indent=2, ensure_ascii=False))

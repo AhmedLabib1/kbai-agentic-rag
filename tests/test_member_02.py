@@ -189,8 +189,11 @@ class Member02RouterBehavior(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    os.environ.get("OPENAI_API_KEY") or os.environ.get("KBAI_API_KEY"),
-    "Set OPENAI_API_KEY to run the live LLM router check",
+    os.environ.get("GEMINI_API_KEY")
+    or os.environ.get("GOOGLE_API_KEY")
+    or os.environ.get("OPENAI_API_KEY")
+    or os.environ.get("KBAI_API_KEY"),
+    "Set GEMINI_API_KEY (free) to run the live LLM router check",
 )
 class Member02LiveLLM(unittest.TestCase):
     def test_live_ambiguous_deadline_clarifies(self):
