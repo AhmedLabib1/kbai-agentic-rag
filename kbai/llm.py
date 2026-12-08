@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
@@ -45,26 +46,44 @@ def _provider() -> str:
     return "gemini"
 
 
+# Prefer stable free aliases first; heavy preview names often 503/404.
+_GEMINI_FALLBACKS = (
+    "gemini-flash-lite-latest",
+    "gemini-flash-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
+)
+
+
+def _gemini_model_candidates(model: str | None) -> list[str]:
+    preferred = (model
+                 or os.environ.get("KBAI_MODEL")
+                 or os.environ.get("GEMINI_MODEL")
+                 or _GEMINI_FALLBACKS[0])
+    ordered = [preferred, *_GEMINI_FALLBACKS]
+    seen: set[str] = set()
+    out: list[str] = []
+    for name in ordered:
+        if name and name not in seen:
+            seen.add(name)
+            out.append(name)
+    return out
+
+
 def _chat_gemini(system: str, user: str, *, model: str | None, api_key: str | None,
                  temperature: float) -> str:
     key = (api_key
            or os.environ.get("GEMINI_API_KEY")
            or os.environ.get("GOOGLE_API_KEY")
-           or os.environ.get("KBAI_API_KEY"))
+           or os.environ.get("KBAI_API_KEY")
+           or "")
+    key = key.strip()
     if not key:
         raise LLMError(
             "Missing Gemini key. Get a free key at https://aistudio.google.com/apikey "
             "then: export GEMINI_API_KEY='...'"
         )
 
-    chosen = (model
-              or os.environ.get("KBAI_MODEL")
-              or os.environ.get("GEMINI_MODEL")
-              or "gemini-2.0-flash")
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{chosen}:generateContent?key={key}"
-    )
     payload = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
@@ -73,15 +92,35 @@ def _chat_gemini(system: str, user: str, *, model: str | None, api_key: str | No
             "responseMimeType": "application/json",
         },
     }
-    body = _http_json(url, payload)
-    try:
-        parts = body["candidates"][0]["content"]["parts"]
-        text = "".join(part.get("text", "") for part in parts)
-    except (KeyError, IndexError, TypeError) as exc:
-        raise LLMError(f"Unexpected Gemini response shape: {body!r}") from exc
-    if not text.strip():
-        raise LLMError("Gemini returned an empty message")
-    return text.strip()
+
+    errors: list[str] = []
+    for chosen in _gemini_model_candidates(model):
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{chosen}:generateContent?key={urllib.parse.quote(key, safe='')}"
+        )
+        try:
+            body = _http_json(url, payload)
+        except LLMError as exc:
+            message = str(exc)
+            # Skip retired / overloaded models and try the next fallback.
+            if "HTTP 404" in message or "HTTP 503" in message:
+                errors.append(f"{chosen}: {message}")
+                continue
+            raise
+
+        try:
+            parts = body["candidates"][0]["content"]["parts"]
+            text = "".join(part.get("text", "") for part in parts)
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LLMError(f"Unexpected Gemini response shape: {body!r}") from exc
+        if not text.strip():
+            raise LLMError("Gemini returned an empty message")
+        return text.strip()
+
+    raise LLMError(
+        "All Gemini model attempts failed. Last errors:\n" + "\n".join(errors[-3:])
+    )
 
 
 def _chat_openai(system: str, user: str, *, model: str | None, api_key: str | None,
@@ -136,7 +175,7 @@ def chat(
 
     Preferred free setup:
       export GEMINI_API_KEY='...'
-      # optional: export KBAI_MODEL=gemini-2.0-flash
+      # optional: export KBAI_MODEL=gemini-flash-lite-latest
 
     Or OpenAI-compatible:
       export OPENAI_API_KEY='...'

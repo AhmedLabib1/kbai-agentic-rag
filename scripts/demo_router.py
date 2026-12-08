@@ -7,7 +7,7 @@ Free Gemini setup (recommended):
   3. python scripts/demo_router.py
 
 Optional:
-  export KBAI_MODEL=gemini-2.0-flash
+  export KBAI_MODEL=gemini-flash-lite-latest
 """
 from __future__ import annotations
 
