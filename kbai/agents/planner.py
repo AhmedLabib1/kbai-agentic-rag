@@ -24,30 +24,24 @@ Return ONLY a single JSON object with these exact keys:
 }
 
 Rules:
-1. Compound questions (multiple distinct facts) MUST be split.
-   Example question:
-     "Which documents do I need to transfer, and when is the deadline?"
-   Example plan:
-     subquestions: [
-       "Which documents are required for transfer?",
-       "What is the transfer deadline?"
-     ]
-     search_queries: [
-       "transfer application documents",
-       "transfer deadline"
-     ]
+1. Compound questions (multiple distinct facts) MUST be split into separate
+   subquestions and matching search queries. Works for any topic, for example:
+   - transfer documents + deadline
+   - scholarship eligibility + application fee
+   - housing application steps + required forms
+   Keep the topic/process name inside each subquestion/query.
 
-2. Simple questions keep ONE subquestion (usually the question itself, clarified
-   with history if needed) and ONE focused search query.
+2. Simple questions keep ONE subquestion (usually the clarified question) and
+   ONE focused search query.
 
 3. Use session history to resolve pronouns / short references when building
-   subquestions and queries (e.g. transfer context). Do not invent facts that
-   are not implied by the question or history.
+   subquestions and queries. Do not invent facts absent from question/history.
 
-4. search_queries must be short, searchable phrases (not full chat sentences).
-   Align them with the subquestions; typically one query per subquestion.
+4. search_queries must be short searchable phrases (not chat sentences).
+   Typically one query per subquestion, preserving the subject.
 
-5. Do not return citations. Output JSON only.
+5. Do not overfit wording to one sample. Generalize across institutional topics.
+   Do not return citations. Output JSON only.
 """.strip()
 
 

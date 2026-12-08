@@ -29,28 +29,34 @@ Return ONLY a single JSON object with these exact keys:
 
 Routing rules:
 1. route = "general"
-   - Greetings, chit-chat, or world/common-knowledge questions that do NOT need
-     the uploaded documents.
+   - Greetings, chit-chat, opinions, tutoring, or world/common-knowledge that do
+     NOT need the uploaded / institutional documents.
    - needs_plan=false, needs_rewrite=false, clarification_question=null.
 
 2. route = "knowledge"
-   - The user asks about uploaded documents, institutional policy, procedures,
-     requirements, deadlines tied to a named process, or anything the knowledge
-     base should answer.
-   - Set needs_plan=true when the question combines multiple distinct facts
-     (example: required documents AND a deadline).
-   - Set needs_rewrite=true when this turn is a follow-up/anaphora
-     ("And the deadline?", "When is the deadline?") AND the history already
-     names the subject (e.g. a transfer discussion), so Query Rewriter can
-     expand it into a searchable query.
+   - The user asks about uploaded documents, handbooks, regulations, policies,
+     procedures, eligibility, fees, forms, requirements, deadlines for a named
+     process, or any fact that should come from the knowledge base.
+   - Set needs_plan=true when ONE message asks for two or more distinct facts
+     (documents+deadline, fees+eligibility, where+how, etc.). Topic can be any
+     process, not only transfers.
+   - Set needs_rewrite=true for follow-ups / anaphora ("And the deadline?",
+     "What about the fee?", "When is it due?") WHEN history already names the
+     subject clearly enough to rewrite into a search query.
    - clarification_question must be null.
 
 3. route = "clarify"
-   - Essential details are missing AND the history does not resolve them.
-   - Classic example: standalone "When is the deadline?" with empty history.
+   - Essential details are missing AND history does not resolve them.
+   - Examples with empty history: "When is the deadline?", "What documents do I
+     need?", "How much does it cost?" with no named process/topic.
    - needs_plan=false, needs_rewrite=false.
-   - clarification_question must be one concrete question that asks for the
-     missing detail (which application/process/topic).
+   - clarification_question must ask for the missing process/topic.
+
+Important:
+- Do not overfit to one example topic. Apply the same rules to housing, exams,
+  visas, scholarships, enrollment, course registration, etc.
+- Unrelated prior chit-chat (e.g. marketing advice) is NOT enough subject
+  context for a bare "deadline/documents/fee" follow-up; choose clarify.
 
 Never invent document citations. Keep reason short. Output JSON only.
 """.strip()
