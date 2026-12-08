@@ -31,6 +31,8 @@ def _http_json(url: str, payload: dict, headers: dict | None = None) -> dict:
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
         raise LLMError(f"LLM HTTP {exc.code}: {detail}") from exc
+    except TimeoutError as exc:
+        raise LLMError(f"LLM request timed out: {exc}") from exc
     except urllib.error.URLError as exc:
         raise LLMError(f"LLM request failed: {exc}") from exc
 
@@ -103,8 +105,12 @@ def _chat_gemini(system: str, user: str, *, model: str | None, api_key: str | No
             body = _http_json(url, payload)
         except LLMError as exc:
             message = str(exc)
-            # Skip retired / overloaded models and try the next fallback.
-            if "HTTP 404" in message or "HTTP 503" in message:
+            # Skip retired / overloaded / slow models and try the next fallback.
+            if (
+                "HTTP 404" in message
+                or "HTTP 503" in message
+                or "timed out" in message.lower()
+            ):
                 errors.append(f"{chosen}: {message}")
                 continue
             raise
