@@ -1,0 +1,155 @@
+[data-testid="stAppViewContainer"] {
+    background: #fbfaff;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 72rem;
+    padding-top: 3.8rem;
+}
+
+[data-testid="stSidebar"] {
+    border-right: 1px solid #e4dff2;
+}
+
+.serchny-brand {
+    display: flex;
+    align-items: center;
+    gap: .72rem;
+    margin: .45rem 0 1.8rem;
+    font-size: 1.48rem;
+    font-weight: 750;
+    letter-spacing: -.065em;
+    color: #211a38;
+}
+
+.serchny-mark {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: .72rem;
+    color: white;
+    background: linear-gradient(145deg, #7863f4, #4b35c3);
+    box-shadow: 0 5px 14px #5541bf40;
+    font-size: 1.23rem;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] > label {
+    border: 1px solid transparent;
+    border-radius: .65rem;
+    padding: .36rem .6rem;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] > label:hover {
+    background: #eae4fd;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) {
+    border-color: #ded3fe;
+    background: #e9e1ff;
+}
+
+.serchny-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(1.7rem, 5vw, 4rem);
+    min-height: 14rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 1.5rem;
+    background: linear-gradient(115deg, #221747 0%, #3b2777 67%, #4933a4 100%);
+    box-shadow: 0 14px 40px #38207624;
+    animation: serchny-reveal 380ms ease-out both;
+}
+
+.serchny-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 17rem;
+    aspect-ratio: 1;
+    top: -3rem;
+    right: -4rem;
+    border-radius: 50%;
+    border: 1px solid #ddd1ff6e;
+    box-shadow: 0 0 0 21px #e1d5ff22, 0 0 0 43px #e1d5ff16, 0 0 0 65px #e1d5ff0c;
+    background: radial-gradient(circle at 32% 65%, #9e85fa8f, transparent 66%);
+    animation: serchny-orbit 8s ease-in-out 2 alternate both;
+}
+
+.serchny-hero h1 {
+    margin: 0 0 .65rem;
+    padding: 0;
+    color: #fff;
+    letter-spacing: -.055em;
+    font-size: clamp(2.1rem, 5vw, 4rem);
+    line-height: 1.06;
+}
+
+.serchny-hero p {
+    color: #e2d9ff;
+    margin: 0;
+    font-size: 1.02rem;
+    max-width: 29rem;
+}
+
+.st-key-serchny_page {
+    border-bottom: 1px solid #e5dff5;
+    padding-bottom: 1.15rem;
+    margin-bottom: .55rem;
+    animation: serchny-reveal 300ms ease-out both;
+}
+
+.st-key-serchny_page h1 {
+    margin: 0;
+    padding: 0;
+    font-size: clamp(1.85rem, 4vw, 2.8rem);
+    letter-spacing: -.05em;
+}
+
+.st-key-serchny_page p {
+    color: #625876;
+    margin: .35rem 0 0;
+}
+
+[data-testid="stChatInput"], [data-testid="stChatMessage"],
+[data-testid="stForm"], [data-testid="stFileUploaderDropzone"] {
+    border-radius: 1rem;
+}
+
+[data-testid="stChatMessage"] {
+    animation: serchny-reveal 240ms ease-out both;
+}
+
+[data-testid="stButton"] button {
+    border-radius: .7rem;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+[data-testid="stButton"] button:hover:enabled {
+    box-shadow: 0 3px 12px #49389726;
+}
+
+@keyframes serchny-reveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes serchny-orbit {
+    from { transform: translate(0, 0); }
+    to { transform: translate(-1.1rem, .8rem); }
+}
+
+@media (max-width: 600px) {
+    .serchny-hero::after { opacity: .4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .serchny-hero, .serchny-hero::after, .st-key-serchny_page,
+    [data-testid="stChatMessage"] { animation: none; }
+    [data-testid="stButton"] button,
+    [data-testid="stSidebar"] [role="radiogroup"] > label { transition: none; }
+}

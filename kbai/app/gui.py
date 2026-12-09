@@ -1,5 +1,6 @@
 """Start with python -m streamlit run kbai/app/gui.py (from the repository root)."""
 import json
+from pathlib import Path
 from uuid import uuid4
 
 import streamlit as st
@@ -8,9 +9,23 @@ from kbai.app.runtime import create_application
 from kbai.contracts import default_settings
 
 
+PAGES = {
+    "Chat": None,
+    "Knowledge Base": "Upload, index, and manage the documents Serchny can search.",
+    "Sources": "Inspect the passages cited in your latest answer.",
+    "Agent Activity": "Follow each agent call and see how long it took.",
+    "Retrieval Settings": "Choose how Serchny searches and splits documents.",
+    "Evaluation": "Compare results across the three retrieval workflows.",
+}
+
+
+def open_library():
+    st.session_state.navigation = "Knowledge Base"
+
+
 def knowledge(app, settings):
     uploads = st.file_uploader("Upload documents", type=["txt", "pdf"], accept_multiple_files=True)
-    if st.button("Index files", disabled=not uploads):
+    if st.button("Index files", type="primary", disabled=not uploads):
         with st.spinner("Indexing documents…"):
             for upload in uploads:
                 try:
@@ -19,9 +34,13 @@ def knowledge(app, settings):
                 except Exception as error:
                     st.error(f"{upload.name}: {error}")
     docs = app.index.documents()
-    st.caption(f"{len(docs)} documents · {sum(d['chunk_count'] for d in docs)} chunks")
+    total, indexed = st.columns(2)
+    total.metric("Documents", len(docs), border=True)
+    indexed.metric("Indexed passages", sum(d["chunk_count"] for d in docs), border=True)
     if docs:
-        st.dataframe(docs, hide_index=True)
+        st.dataframe(docs, hide_index=True, column_order=["source_name", "chunk_count", "status"],
+                     column_config={"source_name": "Document", "chunk_count": "Passages",
+                                    "status": "Status"})
         names = {d["doc_id"]: f"{d['source_name']} · {d['doc_id'][:8]}" for d in docs}
         selected = st.selectbox("Document", list(names), format_func=names.get)
         if st.button("Remove selected document"):
@@ -42,7 +61,16 @@ def chat(app, settings):
     if right.button("Clear history"):
         app.memory.clear(state.session_id)
         state.reply = None
-    for turn in app.memory.history(state.session_id):
+    history = app.memory.history(state.session_id)
+    if not history:
+        st.html("""
+            <div class="serchny-hero">
+                <h1>Search your documents.</h1>
+                <p>Ask a question below and explore the passages behind your answer.</p>
+            </div>
+        """)
+        st.button("Manage documents", on_click=open_library)
+    for turn in history:
         st.chat_message("user").text(turn["user"])
         st.chat_message("assistant").text(turn["assistant"])
     if state.reply:
@@ -83,7 +111,7 @@ def retrieval_settings(app, settings):
                                key="edit_chunk_size")
         overlap = st.number_input("Overlap (words)", min_value=0, value=settings["overlap"],
                                   key="edit_overlap")
-        if st.form_submit_button("Apply settings"):
+        if st.form_submit_button("Apply settings", type="primary"):
             with st.spinner("Applying settings…"):
                 st.session_state.settings = app.change_settings(
                     settings, retrieval_mode=mode, top_k=k, chunk_size=size, overlap=overlap)
@@ -122,7 +150,8 @@ def evaluation(app, settings):
 
 
 def render(factory=create_application):
-    st.set_page_config(page_title="Knowledge workspace", layout="wide")
+    st.set_page_config(page_title="Serchny", page_icon="🔎", layout="wide")
+    st.html(Path(__file__).with_name("serchny.css"))
     state = st.session_state
     try:
         if "app" not in state:
@@ -130,9 +159,14 @@ def render(factory=create_application):
             state.settings = default_settings()
             state.session_id = uuid4().hex
             state.reply = None
-        view = st.sidebar.radio("Workspace", ["Knowledge Base", "Chat", "Sources", "Agent Activity",
-                                               "Retrieval Settings", "Evaluation"])
-        st.title(view)
+        with st.sidebar:
+            st.html('<div class="serchny-brand"><span class="serchny-mark" aria-hidden="true">S</span>Serchny</div>')
+            view = st.radio("Workspace", list(PAGES), key="navigation", label_visibility="collapsed")
+        if view != "Chat" or state.reply:
+            with st.container(key="serchny_page"):
+                st.title(view)
+                if PAGES[view]:
+                    st.caption(PAGES[view])
         if view == "Knowledge Base":
             knowledge(state.app, state.settings)
         elif view == "Chat":

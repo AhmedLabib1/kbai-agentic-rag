@@ -20,10 +20,15 @@ class WorkspaceViews(unittest.TestCase):
         ui = AppTest.from_string(script)
         ui.session_state["fixture"] = app
         ui.run()
+        self.assertEqual(ui.radio[0].value, "Chat")
+        self.assertEqual(ui.chat_input[0].placeholder, "Ask a question")
+        next(button for button in ui.button if button.label == "Manage documents").click().run()
         self.assertEqual(ui.title[0].value, "Knowledge Base")
         def visit(name):
             ui.radio[0].set_value(name).run()
-            self.assertEqual(ui.title[0].value, name)
+            self.assertEqual(ui.radio[0].value, name)
+            if name != "Chat":
+                self.assertEqual(ui.title[0].value, name)
             self.assertFalse(ui.exception)
             self.assertFalse(ui.error)
         visit("Retrieval Settings")
