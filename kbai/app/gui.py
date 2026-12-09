@@ -74,7 +74,7 @@ def activity(reply):
 
 
 def retrieval_settings(app, settings):
-    with st.form("settings"):
+    with st.form("retrieval_settings_form"):
         modes = ["keyword", "semantic", "hybrid"]
         mode = st.selectbox("Retrieval mode", modes, index=modes.index(settings["retrieval_mode"]))
         k = st.number_input("Top-K", min_value=1, value=settings["top_k"])
