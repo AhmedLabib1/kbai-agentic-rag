@@ -1,5 +1,6 @@
 """Start with python -m streamlit run kbai/app/gui.py (from the repository root)."""
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -20,22 +21,38 @@ PAGES = {
     "Retrieval Settings": "Choose how Serchny searches and splits documents.",
     "Evaluation": "Compare results across the three retrieval workflows.",
 }
+CHUNK_REFERENCE = re.compile(r"\[[0-9a-f]{64}:(?:None|[0-9]+):[0-9]+\]")
+
+
+def display_citations(text):
+    """Shorten Member 4 chunk markers for display, in first-citation order."""
+    numbers = dict.fromkeys(CHUNK_REFERENCE.findall(text))
+    labels = {marker: f"[{number}]" for number, marker in enumerate(numbers, start=1)}
+    return CHUNK_REFERENCE.sub(lambda match: labels[match[0]], text)
 
 
 def open_library():
     st.session_state.navigation = "Knowledge Base"
 
 
-def knowledge(app, settings):
-    uploads = st.file_uploader("Upload documents", type=["txt", "pdf"], accept_multiple_files=True)
-    if st.button("Index files", type="primary", disabled=not uploads):
+def upload_documents(app, settings, location):
+    uploads = st.file_uploader("Upload documents", type=["txt", "pdf"], accept_multiple_files=True,
+                               key=f"upload_{location}", label_visibility="collapsed")
+    if st.button("Index files", type="primary", disabled=not uploads, key=f"index_{location}"):
         with st.spinner("Indexing documents…"):
+            indexed = 0
             for upload in uploads:
                 try:
                     app.index.ingest(upload.name, upload.getvalue(), settings)
-                    st.success(f"Indexed {upload.name}")
+                    indexed += 1
                 except Exception as error:
                     st.error(f"{upload.name}: {error}")
+            if indexed:
+                st.success(f"{indexed} {'file' if indexed == 1 else 'files'} ready to search.")
+
+
+def knowledge(app, settings):
+    upload_documents(app, settings, "library")
     docs = app.index.documents()
     total, indexed = st.columns(2)
     total.metric("Documents", len(docs), border=True)
@@ -55,43 +72,79 @@ def knowledge(app, settings):
         st.success("Index rebuilt.")
 
 
-def chat(app, settings):
+def conversation_panel(app, settings):
     state = st.session_state
-    left, right = st.columns(2)
-    if left.button("New session"):
-        state.session_id = uuid4().hex
-        state.reply = None
-    if right.button("Clear history"):
-        app.memory.clear(state.session_id)
-        state.reply = None
+    with st.container(key="serchny_chat_toolbar"):
+        heading, new_session, clear_history = st.columns([3, 2, 2], vertical_alignment="center")
+        heading.subheader("Conversation")
+        if new_session.button("New session"):
+            state.session_id = uuid4().hex
+            state.reply = None
+        if clear_history.button("Clear history"):
+            app.memory.clear(state.session_id)
+            state.reply = None
     history = app.memory.history(state.session_id)
-    if not history:
+    if history:
+        with st.container(height=340, key="serchny_transcript"):
+            for index, turn in enumerate(history):
+                text = display_citations(turn["text"]) if turn["role"] == "assistant" else turn["text"]
+                with st.container(key=f"turn_{turn['role']}_{index}"):
+                    st.chat_message(turn["role"]).text(text)
+    else:
         st.html("""
-            <div class="serchny-hero">
-                <h1>Search your documents.</h1>
-                <p>Ask a question below and explore the passages behind your answer.</p>
+            <div class="serchny-welcome">
+                <strong>What would you like to find?</strong>
+                <p>Ask a question about an indexed document.</p>
             </div>
         """)
-        st.button("Manage documents", on_click=open_library)
-    for turn in history:
-        st.chat_message(turn["role"]).text(turn["text"])
     if state.reply:
-        st.caption(state.reply["kind"] or state.reply["outcome"])
-    question = st.chat_input("Ask a question")
+        label = {
+            "document": "Document answer",
+            "general": "General answer",
+            "clarification": "Clarification needed",
+            "insufficient_evidence": "Insufficient evidence",
+            "failed": "Request failed",
+        }
+        st.caption(label[state.reply["kind"] or state.reply["outcome"]])
+    question = st.chat_input("Ask a question", key="serchny_question")
     if question:
         with st.spinner("Processing your question…"):
             state.reply = app.chat.ask(state.session_id, question, settings)
         st.rerun()
 
 
+def chat(app, settings):
+    conversation, documents = st.columns([7, 4], gap="medium")
+    with conversation:
+        with st.container(key="serchny_conversation", border=True):
+            conversation_panel(app, settings)
+    with documents:
+        with st.container(key="serchny_documents", border=True):
+            st.subheader("Documents")
+            upload_documents(app, settings, "chat")
+            indexed = app.index.documents()
+            st.caption(f"{len(indexed)} indexed")
+            for document in indexed[:3]:
+                st.text(document["source_name"])
+            st.button("Manage documents", on_click=open_library)
+        reply = st.session_state.reply
+        if reply and reply["sources"]:
+            with st.expander("Sources for the latest answer", expanded=True):
+                for number, chunk in enumerate(reply["sources"], start=1):
+                    page = f" · Page {chunk['page']}" if chunk["page"] is not None else ""
+                    st.text(f"[{number}] {chunk['source_name']}{page}")
+                st.button("View source passages",
+                          on_click=lambda: st.session_state.update(navigation="Sources"))
+
+
 def sources(reply):
     passages = reply["sources"] if reply else []
     if not passages:
         st.info("No cited passages for the current turn.")
-    for chunk in passages:
+    for number, chunk in enumerate(passages, start=1):
         st.subheader(chunk["source_name"])
         page = f" · Page {chunk['page']}" if chunk["page"] is not None else ""
-        st.caption(chunk["chunk_id"] + page)
+        st.caption(f"Reference [{number}]{page}")
         st.text(chunk["text"])
 
 
@@ -160,11 +213,9 @@ def render(factory=create_application):
         with st.sidebar:
             st.html('<div class="serchny-brand"><span class="serchny-mark" aria-hidden="true">S</span>Serchny</div>')
             view = st.radio("Workspace", list(PAGES), key="navigation", label_visibility="collapsed")
-        if view != "Chat" or state.reply:
-            with st.container(key="serchny_page"):
-                st.title(view)
-                if PAGES[view]:
-                    st.caption(PAGES[view])
+        with st.container(key="serchny_page"):
+            st.title("Document chat" if view == "Chat" else view)
+            st.caption(PAGES[view] or "Upload, index, and ask questions in one place.")
         if view == "Knowledge Base":
             knowledge(state.app, state.settings)
         elif view == "Chat":

@@ -138,20 +138,11 @@ class IntegratedWorkspace(unittest.TestCase):
                 ui.radio[0].set_value(view).run()
 
             sample = Path(__file__).resolve().parents[1] / "examples/documents/transfer-calendar.txt"
-            visit("Knowledge Base")
+            self.assertEqual(ui.radio[0].value, "Chat")
             ui.file_uploader[0].set_value([(sample.name, sample.read_bytes(), "text/plain")]).run()
-            ui.button[0].click().run()
+            next(b for b in ui.button if b.label == "Index files").click().run()
             self.assertEqual(index.documents()[0]["chunk_count"], 1)
-            visit("Retrieval Settings")
-            ui.number_input[0].set_value(1)
-            ui.number_input[1].set_value(7)
-            ui.number_input[2].set_value(1)
-            ui.button[0].click().run()
-            self.assertEqual(index.documents()[0]["chunk_count"], 2)
-            # Restore a full passage before checking the final citation.
-            ui.number_input[1].set_value(180)
-            ui.button[0].click().run()
-            visit("Chat")
+            self.assertEqual(ui.radio[0].value, "Chat")
             app.memory.append(ui.session_state["session_id"],
                               {"role": "user", "text": "Tell me about transfer applications."})
             app.memory.append(ui.session_state["session_id"],
@@ -163,13 +154,21 @@ class IntegratedWorkspace(unittest.TestCase):
             self.assertEqual(json.loads(model_reply.call_args.args[1])["mode"], "follow_up")
             chunk, = reply["sources"]
             self.assertEqual(LocalKnowledgeBase(db, index.embedder).get_chunk(chunk["chunk_id"]), chunk)
+            self.assertEqual(ui.chat_message[-1].text[0].value, f"{chunk['text']} [1]")
             visit("Sources")
             self.assertEqual(ui.subheader[0].value, sample.name)
             self.assertEqual(ui.text[0].value, chunk["text"])
+            self.assertTrue(any(item.value == "Reference [1]" for item in ui.caption))
             visit("Agent Activity")
             self.assertEqual([e["agent"] for e in reply["events"] if e["agent"] != "supervisor"],
                              ["router", "query_rewriter", "retriever", "reranker", "grader",
                               "generator", "verifier"])
+            visit("Retrieval Settings")
+            ui.number_input[0].set_value(1)
+            ui.number_input[1].set_value(7)
+            ui.number_input[2].set_value(1)
+            ui.button[0].click().run()
+            self.assertEqual(index.documents()[0]["chunk_count"], 2)
             visit("Evaluation")
             case = dict(case_id="q1", category="answerable", question="When?", history=[],
                         reference="15 July", expected_outcome="answered", expected_chunk_ids=[])

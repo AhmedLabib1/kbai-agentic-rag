@@ -4,7 +4,7 @@
 
 [data-testid="stMainBlockContainer"] {
     max-width: 72rem;
-    padding-top: 3.8rem;
+    padding-top: 3.5rem;
 }
 
 [data-testid="stSidebar"] {
@@ -50,55 +50,78 @@
     background: #e9e1ff;
 }
 
-.serchny-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: clamp(1.7rem, 5vw, 4rem);
-    min-height: 14rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    border-radius: 1.5rem;
-    background: linear-gradient(115deg, #221747 0%, #3b2777 67%, #4933a4 100%);
-    box-shadow: 0 14px 40px #38207624;
-    animation: serchny-reveal 380ms ease-out both;
+.st-key-serchny_conversation, .st-key-serchny_documents {
+    background: #fff;
+    border-color: #e6def3 !important;
+    border-radius: 1rem !important;
+    box-shadow: 0 8px 24px #3221580b;
+    animation: serchny-reveal 300ms ease-out both;
 }
 
-.serchny-hero::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    width: 17rem;
-    aspect-ratio: 1;
-    top: -3rem;
-    right: -4rem;
-    border-radius: 50%;
-    border: 1px solid #ddd1ff6e;
-    box-shadow: 0 0 0 21px #e1d5ff22, 0 0 0 43px #e1d5ff16, 0 0 0 65px #e1d5ff0c;
-    background: radial-gradient(circle at 32% 65%, #9e85fa8f, transparent 66%);
-    animation: serchny-orbit 8s ease-in-out 2 alternate both;
-}
-
-.serchny-hero h1 {
-    margin: 0 0 .65rem;
+.st-key-serchny_conversation h3, .st-key-serchny_documents h3 {
     padding: 0;
-    color: #fff;
-    letter-spacing: -.055em;
-    font-size: clamp(2.1rem, 5vw, 4rem);
-    line-height: 1.06;
+    font-size: 1.12rem;
+    letter-spacing: -.035em;
 }
 
-.serchny-hero p {
-    color: #e2d9ff;
-    margin: 0;
-    font-size: 1.02rem;
-    max-width: 29rem;
+.serchny-welcome {
+    padding: 1.35rem;
+    border: 1px solid #e8e0f6;
+    border-radius: .85rem;
+    color: #2e2054;
+    background: linear-gradient(120deg, #f5f0ff, #faf7ff);
 }
 
+.serchny-welcome strong {
+    font-size: 1.18rem;
+    letter-spacing: -.025em;
+}
+
+.serchny-welcome p {
+    color: #615475;
+    margin: .35rem 0 0;
+    font-size: .91rem;
+}
+
+.st-key-serchny_transcript {
+    background: #fbfaff;
+    border-radius: .85rem !important;
+    border-color: #ece7f5 !important;
+}
+
+.st-key-serchny_transcript [data-testid="stChatMessage"] {
+    width: fit-content;
+    max-width: 92%;
+    background: white;
+    border: 1px solid #ece4f5;
+    padding: .72rem .85rem;
+}
+
+.st-key-serchny_transcript [class*="st-key-turn_user_"] [data-testid="stChatMessage"] {
+    flex-direction: row-reverse;
+    margin-inline-start: auto;
+    background: #eee8ff;
+    border-color: #e5dbfb;
+}
+
+.st-key-serchny_transcript [data-testid="stText"]  pre,
+.st-key-serchny_documents [data-testid="stText"] pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: inherit;
+}
+
+.st-key-serchny_documents [data-testid="stFileUploaderDropzone"] {
+    border: 1px dashed #cbbbeb;
+}
+
+.st-key-serchny_conversation [data-testid="stChatInput"] {
+    border: 1px solid #d9c8fa;
+    box-shadow: 0 2px 8px #35216612;
+}
 .st-key-serchny_page {
     border-bottom: 1px solid #e5dff5;
-    padding-bottom: 1.15rem;
+    padding-bottom: .8rem;
     margin-bottom: .55rem;
     animation: serchny-reveal 300ms ease-out both;
 }
@@ -138,17 +161,20 @@
     to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes serchny-orbit {
-    from { transform: translate(0, 0); }
-    to { transform: translate(-1.1rem, .8rem); }
+@media (max-width: 650px) {
+    .st-key-serchny_chat_toolbar [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap;
+    }
+    .st-key-serchny_chat_toolbar [data-testid="stColumn"] {
+        width: auto;
+        flex: 0 0 auto;
+    }
+    .st-key-serchny_chat_toolbar [data-testid="stColumn"]:first-child {
+        flex-basis: 100%;
+    }
 }
-
-@media (max-width: 600px) {
-    .serchny-hero::after { opacity: .4; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .serchny-hero, .serchny-hero::after, .st-key-serchny_page,
+    .st-key-serchny_conversation, .st-key-serchny_documents, .st-key-serchny_page,
     [data-testid="stChatMessage"] { animation: none; }
     [data-testid="stButton"] button,
     [data-testid="stSidebar"] [role="radiogroup"] > label { transition: none; }
