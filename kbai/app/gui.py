@@ -76,10 +76,13 @@ def activity(reply):
 def retrieval_settings(app, settings):
     with st.form("retrieval_settings_form"):
         modes = ["keyword", "semantic", "hybrid"]
-        mode = st.selectbox("Retrieval mode", modes, index=modes.index(settings["retrieval_mode"]))
-        k = st.number_input("Top-K", min_value=1, value=settings["top_k"])
-        size = st.number_input("Chunk size (words)", min_value=1, value=settings["chunk_size"])
-        overlap = st.number_input("Overlap (words)", min_value=0, value=settings["overlap"])
+        mode = st.selectbox("Retrieval mode", modes, index=modes.index(settings["retrieval_mode"]),
+                            key="edit_mode")
+        k = st.number_input("Top-K", min_value=1, value=settings["top_k"], key="edit_top_k")
+        size = st.number_input("Chunk size (words)", min_value=1, value=settings["chunk_size"],
+                               key="edit_chunk_size")
+        overlap = st.number_input("Overlap (words)", min_value=0, value=settings["overlap"],
+                                  key="edit_overlap")
         if st.form_submit_button("Apply settings"):
             with st.spinner("Applying settings…"):
                 st.session_state.settings = app.change_settings(
