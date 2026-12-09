@@ -30,6 +30,8 @@ class WorkspaceViews(unittest.TestCase):
         ui.number_input[1].set_value(90)
         ui.button[0].click().run()
         self.assertEqual(index.rebuild.call_args.args[0]["chunk_size"], 90)
+        self.assertFalse(ui.error)
+        self.assertEqual(ui.session_state["settings"]["chunk_size"], 90)
         visit("Chat")
         ui.chat_input[0].set_value("When?").run()
         self.assertEqual(ui.session_state["reply"]["text"], "Which policy?")
