@@ -1,6 +1,6 @@
 # Member 04 · Retriever & indexing
 
-قراءة المستندات والفهرسة والبحث · `member/04-retriever-indexing` → pull request into `main`.
+Document ingestion, indexing, and retrieval. Work on `member/04-retriever-indexing` and open a pull request into `main`.
 
 ## Your assignment
 

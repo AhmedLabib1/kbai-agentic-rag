@@ -1,6 +1,6 @@
 # Member 06 · Evidence Grader
 
-تقييم الأدلة وتحديد الناقص · `member/06-grader` → pull request into `main`.
+Evidence grading and gap detection. Work on `member/06-grader` and open a pull request into `main`.
 
 ## Your assignment
 

@@ -1,6 +1,6 @@
 # Member 05 · Reranker
 
-إعادة ترتيب المقاطع · `member/05-reranker` → pull request into `main`.
+Passage reranking. Work on `member/05-reranker` and open a pull request into `main`.
 
 ## Your assignment
 

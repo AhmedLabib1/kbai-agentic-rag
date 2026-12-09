@@ -1,6 +1,6 @@
 # Member 07 · Generator & memory
 
-كتابة الإجابة وإدارة سجل المحادثة · `member/07-generator-memory` → pull request into `main`.
+Answer generation and conversation history. Work on `member/07-generator-memory` and open a pull request into `main`.
 
 ## Your assignment
 

@@ -1,6 +1,6 @@
 # Member 01 · Supervisor, integration & GUI
 
-Supervisor, الدمج والواجهة · `member/01-supervisor-gui` → pull request into `main`.
+Supervisor, integration, and user interface. Work on `member/01-supervisor-gui` and open a pull request into `main`.
 
 ## Your assignment
 

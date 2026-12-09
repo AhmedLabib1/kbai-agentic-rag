@@ -1,6 +1,6 @@
 # Member 02 · Router
 
-تحديد مسار السؤال · `member/02-router` → pull request into `main`.
+Question routing. Work on `member/02-router` and open a pull request into `main`.
 
 ## Your assignment
 

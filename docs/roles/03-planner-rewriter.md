@@ -1,6 +1,6 @@
 # Member 03 · Planner & Query Rewriter
 
-تخطيط البحث وإعادة صياغة السؤال · `member/03-planner-rewriter` → pull request into `main`.
+Search planning and query rewriting. Work on `member/03-planner-rewriter` and open a pull request into `main`.
 
 ## Your assignment
 

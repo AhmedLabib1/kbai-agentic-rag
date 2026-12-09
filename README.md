@@ -1,8 +1,19 @@
-# KBAI · Agentic RAG
+# Serchny — KBAI Agentic RAG
 
-An eight-member team project that builds a document question-answering system. Users upload documents and ask questions. The system decides whether to ask for clarification, answer from general knowledge, or search the uploaded documents. For document-based questions, it checks whether the evidence is sufficient and verifies the answer and its citations before displaying it.
+Serchny is a document question-answering application built by the eight-member KBAI team. Upload PDF or TXT files, index them, and ask questions from the same Streamlit screen. Document answers cite the passages they use. Open the source panel to see the original file, its page number when available, and the passage text.
 
-This starter contains shared Python contracts, data validation, a tool registry, a module for each agent, and offline examples and tests. The team will implement the agents, integrate the models, build the GUI, and run the evaluation. The university transfer documents are sample fixtures. The team chooses the final knowledge base and models.
+## Run Serchny
+
+Use Python 3.11 or later and run the following commands from the repository root.
+
+```powershell
+python -m pip install -r kbai/app/requirements.txt -r kbai/indexing/requirements.txt
+python -m streamlit run kbai/app/gui.py --server.address 127.0.0.1
+```
+
+Set `GEMINI_API_KEY` or `OPENAI_API_KEY` in the same terminal before starting Streamlit to enable model-backed chat and evaluation. The first use of indexing or reranking may download pretrained model weights. Open [the local application](http://127.0.0.1:8501), upload a file in **Documents**, select **Index files**, and enter a question in **Ask a question**.
+
+Use **Evaluation → Run built-in benchmark** to compare Direct LLM, Traditional RAG, and Agentic RAG on a fictional university dataset with 20 documents and 26 reference questions. The benchmark uses a separate index. The [application guide](kbai/app/README.md) covers provider settings and command-line evaluation.
 
 ## Team Branches
 
@@ -19,20 +30,17 @@ All member branches start from the same commit. Work on your assigned branch and
 | 07 | Generator and conversation memory | [member/07-generator-memory](docs/roles/07-generator-memory.md) |
 | 08 | Verifier and evaluation | [member/08-verifier-evaluation](docs/roles/08-verifier-evaluation.md) |
 
-## Quick Start
+## Development and Tests
 
-Use Python 3.11 or later and run these commands from the repository root. This example uses Member 05. Replace the branch and test module with the ones for your role. On Linux or macOS, use `python3` in place of `py`.
+The full test suite runs from the repository root after installing the application dependencies.
 
-```bat
-git switch member/05-reranker
-py -m unittest discover -s tests -t . -v
-py -m unittest tests.test_member_05 -v
-py scripts/handoff.py
+```powershell
+python -m unittest discover -s tests -t . -v
+python -m unittest tests.test_member_05 -v
+python scripts/handoff.py 05
 ```
 
-The last command reads the current branch and writes a file such as `.local/handoff-member-05.md`. Attach it to GPT to share the project overview, your role guide, the shared contracts, JSON examples, and the current code and tests for your role.
-
-If you downloaded your branch as a ZIP from GitHub, pass your member number explicitly. For example, run `py scripts/handoff.py 05`.
+The last two commands show the Member 05 tests and handoff as examples. Replace `05` with your member number. The handoff script writes role-specific code, tests, and shared contract references into `.local/`. Live provider tests skip when the environment has no API key.
 
 For publishing the repository, updating your branch, and opening a pull request, see the [Git guide](docs/GIT.md).
 
@@ -50,6 +58,9 @@ For publishing the repository, updating your branch, and opening a pull request,
 | [`kbai/contracts.py`](kbai/contracts.py) and [contract guide](docs/CONTRACTS.md) | Shared state, agent inputs and outputs, and citation fields |
 | [`kbai/services.py`](kbai/services.py) | Interfaces that connect the GUI to the document index, conversation memory, chat, and evaluation |
 | [`kbai/agents/`](kbai/agents/) | Nine Python modules, one for each agent |
+| [`kbai/app/`](kbai/app/) | Streamlit workspace and agent orchestration |
+| [`kbai/indexing/`](kbai/indexing/) | Document parsing, embeddings, SQLite storage, and retrieval |
+| [`kbai/evaluation/`](kbai/evaluation/) | Three-mode comparison, benchmark corpus, and result reports |
 | [`examples/`](examples/) | Sample documents, agent outputs, and edge cases for independent development |
 | [`tests/`](tests/) | Shared contract tests and a test module for each member |
 | [`docs/roles/`](docs/roles/) | Each member's first task, assigned files, and pull request acceptance criteria |

@@ -1,6 +1,6 @@
 # Member 08 · Verifier & evaluation
 
-مراجعة الإجابة ومقارنة الأنظمة · `member/08-verifier-evaluation` → pull request into `main`.
+Answer verification and evaluation. Work on `member/08-verifier-evaluation` and open a pull request into `main`.
 
 ## Your assignment
 
