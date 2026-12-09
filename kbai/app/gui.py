@@ -1,12 +1,15 @@
 """Start with python -m streamlit run kbai/app/gui.py (from the repository root)."""
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 import streamlit as st
 
-from kbai.app.runtime import create_application
+from kbai.app.runtime import create_application, create_benchmark_application
 from kbai.contracts import default_settings
+from kbai.evaluation import ComparisonEvaluator, summarize
+from kbai.evaluation.benchmark import prepare_benchmark
 
 
 PAGES = {
@@ -71,8 +74,7 @@ def chat(app, settings):
         """)
         st.button("Manage documents", on_click=open_library)
     for turn in history:
-        st.chat_message("user").text(turn["user"])
-        st.chat_message("assistant").text(turn["assistant"])
+        st.chat_message(turn["role"]).text(turn["text"])
     if state.reply:
         st.caption(state.reply["kind"] or state.reply["outcome"])
     question = st.chat_input("Ask a question")
@@ -125,20 +127,16 @@ def evaluation(app, settings):
     if st.button("Run comparison", disabled=app.evaluator is None or upload is None):
         with st.spinner("Evaluating three modes…"):
             st.session_state.rows = app.evaluate(json.loads(upload.getvalue()), settings)
+    if isinstance(app.evaluator, ComparisonEvaluator) and st.button("Run built-in benchmark"):
+        with st.spinner("Indexing the benchmark and evaluating three modes…"), TemporaryDirectory() as folder:
+            benchmark = create_benchmark_application(Path(folder) / "benchmark.sqlite3")
+            benchmark_settings = dict(settings, chunk_size=default_settings()["chunk_size"])
+            benchmark_settings["overlap"] = min(settings["overlap"], benchmark_settings["chunk_size"] - 1)
+            cases = prepare_benchmark(benchmark.index, benchmark_settings)
+            st.session_state.rows = benchmark.evaluate(cases, benchmark_settings)
     rows = st.session_state.get("rows", [])
     if rows:
-        metrics = []
-        for mode in ("direct_llm", "traditional_rag", "agentic_rag"):
-            group = [r for r in rows if r["mode"] == mode]
-            averages = {}
-            for field in ("correct", "faithfulness", "valid_citations", "latency_ms",
-                          "agent_calls", "retrieval_rounds", "tokens"):
-                values = [r[field] for r in group if r[field] is not None]
-                averages[field] = sum(values) / len(values) if values else None
-            if mode == "direct_llm":
-                averages["retrieval_rounds"] = None
-            metrics.append(dict(mode=mode, **averages))
-        st.dataframe(metrics, hide_index=True)
+        st.dataframe(summarize(rows), hide_index=True)
         failures = st.checkbox("Failed cases only")
         for row in rows:
             if failures and row["correct"]:

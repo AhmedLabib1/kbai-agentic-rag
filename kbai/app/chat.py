@@ -2,7 +2,7 @@
 from time import perf_counter
 
 from kbai.agents.supervisor import SupervisorAgent
-from kbai.contracts import Event, Settings, new_state
+from kbai.contracts import Event, Settings, Turn, new_state
 from kbai.services import ChatReply
 from kbai.validation import validate
 
@@ -121,7 +121,8 @@ class Conversation:
         reply = ChatReply(session_id=session_id, outcome=decision["outcome"], text=decision["message"],
                           kind=state["generator"]["kind"] if answered else None,
                           sources=sources if answered else [], events=state["events"])
-        self.memory.append(session_id, {"user": question, "assistant": reply["text"]})
+        self.memory.append(session_id, Turn(role="user", text=state["question"]))
+        self.memory.append(session_id, Turn(role="assistant", text=reply["text"]))
         return reply
 
     def _sources(self, state, draft):

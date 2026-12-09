@@ -1,5 +1,6 @@
 from ..base import BaseAgent
 from ..contracts import SupervisorResult, State
+from .generator import is_abstention
 
 
 class SupervisorAgent(BaseAgent[SupervisorResult]):
@@ -40,6 +41,8 @@ class SupervisorAgent(BaseAgent[SupervisorResult]):
                 return stop("insufficient_evidence", decision["reason"])
             return recover(decision["reason"])
         if last == "generator":
+            if is_abstention(state["generator"]):
+                return stop("insufficient_evidence", state["generator"]["text"])
             return schedule("verifier", "Check the draft and its sources.")
         if route["route"] == "general":
             return schedule("generator", "Answer using general knowledge.")

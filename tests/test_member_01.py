@@ -62,7 +62,10 @@ class SupervisorTurns(unittest.TestCase):
         self.assertFalse(self.workers["retriever"].calls)
         self.assertEqual(self.memory.history("another"), [])
         self.ask()
-        self.assertEqual(len(self.workers["router"].calls[1]["history"]), 1)
+        self.assertEqual(self.workers["router"].calls[1]["history"], [
+            {"role": "user", "text": "Transfer requirements and deadline?"},
+            {"role": "assistant", "text": "Which policy?"},
+        ])
         self.memory.clear("s")
         self.assertEqual(self.memory.history("s"), [])
 

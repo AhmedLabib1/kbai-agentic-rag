@@ -1,5 +1,6 @@
 """Application composition. Inject team services at this boundary."""
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from kbai.agents.generator import GeneratorAgent
@@ -10,25 +11,13 @@ from kbai.agents.reranker import RerankerAgent
 from kbai.agents.router import RouterAgent
 from kbai.agents.verifier import VerifierAgent
 from kbai.contracts import Settings
+from kbai.evaluation import ComparisonEvaluator
+from kbai.llm import chat, configured_model
+from kbai.memory import SessionMemory
 from kbai.services import EvalCase, EvalRow
 from kbai.tools import ToolRegistry
 from kbai.validation import validate
 from .chat import Conversation
-
-
-class SessionMemory:
-    """Browser-session memory adapter until a persistent Memory provider is supplied."""
-    def __init__(self):
-        self.turns = {}
-
-    def history(self, session_id):
-        return list(self.turns.get(session_id, []))
-
-    def append(self, session_id, turn):
-        self.turns.setdefault(session_id, []).append(turn)
-
-    def clear(self, session_id):
-        self.turns.pop(session_id, None)
 
 
 @dataclass
@@ -68,15 +57,30 @@ def create_application(index=None, memory=None, evaluator=None, workers=None):
         index = LocalKnowledgeBase(Path(".local/index.sqlite3"))
     tools = ToolRegistry()
     register_search(tools, index)
-    if workers is None:
+    use_team_workers = workers is None
+    if use_team_workers:
         from kbai.agents.grader import LLMBatchEvidenceEvaluator
-        from kbai.llm import chat
 
+        provider, model = configured_model()
+        completion = partial(chat, provider=provider, model=model, allow_fallback=False)
         grading = GraderAgent(batch_evaluator=LLMBatchEvidenceEvaluator(chat))
-        agents = [RouterAgent(), PlannerAgent(), QueryRewriterAgent(chat), RerankerAgent(),
-                  grading, GeneratorAgent(), VerifierAgent()]
+        agents = [RouterAgent(chat), PlannerAgent(chat), QueryRewriterAgent(chat), RerankerAgent(),
+                  grading, GeneratorAgent(completion), VerifierAgent(completion)]
         workers = {agent.name: agent for agent in agents}
     workers = {**workers, "retriever": RetrieverAgent(tools)}
     if memory is None:
         memory = SessionMemory()
-    return Application(index, memory, Conversation(workers, memory, index), evaluator)
+    app = Application(index, memory, Conversation(workers, memory, index), evaluator)
+    if use_team_workers and evaluator is None:
+        app.evaluator = ComparisonEvaluator.from_application(
+            app, completion=completion,
+            model_ids={"answer": f"{provider}:{model}", "embedder": index.embedder.model_id},
+            generation_settings={"temperature": 0.0},
+        )
+    return app
+
+
+def create_benchmark_application(db_path=Path(".local/benchmark.sqlite3")):
+    from kbai.indexing.store import LocalKnowledgeBase
+
+    return create_application(index=LocalKnowledgeBase(db_path))

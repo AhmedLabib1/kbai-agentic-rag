@@ -1,6 +1,6 @@
 # Serchny workspace
 
-Run from the integrated checkout containing Member 4's index:
+Run from the integrated checkout:
 
 ```powershell
 python -m pip install -r kbai/app/requirements.txt -r kbai/indexing/requirements.txt
@@ -11,15 +11,22 @@ The default workspace opens `.local/index.sqlite3`. Uploads, deletion and rebuil
 change that database. Select Knowledge Base, Chat, Sources, Agent Activity,
 Retrieval Settings or Evaluation in the sidebar. The conversation records actual
 worker calls, timings, retrieval rounds and outcomes. Each browser session gets its
-own temporary memory. The router, planner, query rewriter and evidence grader
-use the shared model client. Configure a supported provider and key in the same
-environment that launches Streamlit. The reranker loads its pretrained
-cross-encoder locally. A worker error is shown in Chat and Agent Activity.
+own Member 7 memory for the lifetime of the application session. The
+model-backed agents use the shared client. Set `GEMINI_API_KEY` or
+`OPENAI_API_KEY` in the shell before launching Streamlit. Set `KBAI_PROVIDER`
+and `KBAI_MODEL` to choose a specific provider and model. The generator and
+evaluation baselines use the same pinned model and temperature. Retrieval and
+reranking use pretrained local models. A worker error appears in Chat and
+Agent Activity.
 
-The current team branches supply retrieval through evidence grading.
-The generator and verifier are still starter modules. The UI-to-index
-integration test injects a generator, verifier and evaluator to exercise the
-rest of the conversation and display paths.
+Use **Evaluation → Run built-in benchmark** for the fictional university
+dataset. It uses a temporary index and a separate chat session, so it leaves
+your uploaded documents and chat history intact. To run the benchmark from
+the command line and save JSON/CSV reports, use:
+
+```powershell
+python -m kbai.evaluation --factory kbai.app.runtime:create_benchmark_application
+```
 
 For team integration call `create_application(index=..., memory=..., evaluator=...)`
 in a factory and pass the factory to `render(factory)`. It accepts the contracts in

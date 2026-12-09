@@ -73,7 +73,7 @@ def _gemini_model_candidates(model: str | None) -> list[str]:
 
 
 def _chat_gemini(system: str, user: str, *, model: str | None, api_key: str | None,
-                 temperature: float) -> str:
+                 temperature: float, allow_fallback: bool = True) -> str:
     key = (api_key
            or os.environ.get("GEMINI_API_KEY")
            or os.environ.get("GOOGLE_API_KEY")
@@ -96,7 +96,8 @@ def _chat_gemini(system: str, user: str, *, model: str | None, api_key: str | No
     }
 
     errors: list[str] = []
-    for chosen in _gemini_model_candidates(model):
+    candidates = _gemini_model_candidates(model)
+    for chosen in candidates if allow_fallback else candidates[:1]:
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{chosen}:generateContent?key={urllib.parse.quote(key, safe='')}"
@@ -166,6 +167,13 @@ def _chat_openai(system: str, user: str, *, model: str | None, api_key: str | No
     return text.strip()
 
 
+def configured_model() -> tuple[str, str]:
+    provider = _provider()
+    if provider == "gemini":
+        return provider, _gemini_model_candidates(None)[0]
+    return provider, os.environ.get("KBAI_MODEL") or os.environ.get("OPENAI_MODEL") or "gpt-4o-mini"
+
+
 def chat(
     system: str,
     user: str,
@@ -175,6 +183,7 @@ def chat(
     base_url: str | None = None,
     temperature: float = 0.0,
     provider: str | None = None,
+    allow_fallback: bool = True,
 ) -> str:
     """
     Call the configured provider and return assistant text (expected JSON).
@@ -190,7 +199,8 @@ def chat(
     chosen = (provider or _provider()).lower()
     if chosen in {"gemini", "google"}:
         return _chat_gemini(
-            system, user, model=model, api_key=api_key, temperature=temperature
+            system, user, model=model, api_key=api_key, temperature=temperature,
+            allow_fallback=allow_fallback
         )
     if chosen in {"openai"}:
         return _chat_openai(
