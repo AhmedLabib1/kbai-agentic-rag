@@ -1,0 +1,303 @@
+[
+  {
+    "case_id": "NB-01",
+    "category": "answerable",
+    "history": [],
+    "question": "Which documents are required for internal transfer?",
+    "expected_outcome": "answered",
+    "reference": "An official transcript and a signed transfer form; no recommendation letter is required.",
+    "sources": [
+      "01-transfer-documents.txt"
+    ]
+  },
+  {
+    "case_id": "NB-02",
+    "category": "answerable",
+    "history": [],
+    "question": "When exactly do internal transfer applications close?",
+    "expected_outcome": "answered",
+    "reference": "15 July at 16:00 campus time; late submissions are not accepted.",
+    "sources": [
+      "02-transfer-calendar.txt"
+    ]
+  },
+  {
+    "case_id": "NB-03",
+    "category": "answerable",
+    "history": [],
+    "question": "What are the credit and GPA requirements for internal transfer?",
+    "expected_outcome": "answered",
+    "reference": "At least 24 completed credits and a cumulative GPA of at least 2.80.",
+    "sources": [
+      "03-transfer-eligibility.txt"
+    ]
+  },
+  {
+    "case_id": "NB-04",
+    "category": "answerable",
+    "history": [],
+    "question": "Can a part-time undergraduate apply for the merit scholarship?",
+    "expected_outcome": "answered",
+    "reference": "No. It is for full-time undergraduates with GPA at least 3.50.",
+    "sources": [
+      "04-scholarship-eligibility.txt"
+    ]
+  },
+  {
+    "case_id": "NB-05",
+    "category": "answerable",
+    "history": [],
+    "question": "What GPA is needed to renew the merit scholarship and how often?",
+    "expected_outcome": "answered",
+    "reference": "Renew every academic year and maintain a GPA of at least 3.25.",
+    "sources": [
+      "05-scholarship-renewal.txt"
+    ]
+  },
+  {
+    "case_id": "NB-06",
+    "category": "answerable",
+    "history": [],
+    "question": "What must I submit for the merit scholarship and by when?",
+    "expected_outcome": "answered",
+    "reference": "Transcript and 500-word personal statement through the scholarship portal by 30 April.",
+    "sources": [
+      "06-scholarship-application.txt"
+    ]
+  },
+  {
+    "case_id": "NB-07",
+    "category": "answerable",
+    "history": [],
+    "question": "What is the housing deposit and when do applications open?",
+    "expected_outcome": "answered",
+    "reference": "120 credits, refundable under the stated cancellation policy; applications open 1 March.",
+    "sources": [
+      "07-housing-application.txt"
+    ]
+  },
+  {
+    "case_id": "NB-08",
+    "category": "answerable",
+    "history": [],
+    "question": "If I cancel my housing on 16 May, do I get the deposit back?",
+    "expected_outcome": "answered",
+    "reference": "No. Refunds are for cancellation by 15 May; later cancellation forfeits it.",
+    "sources": [
+      "08-housing-cancellation.txt"
+    ]
+  },
+  {
+    "case_id": "NB-09",
+    "category": "answerable",
+    "history": [],
+    "question": "How many books can undergraduates borrow and for how long?",
+    "expected_outcome": "answered",
+    "reference": "Six books at a time for 21 days.",
+    "sources": [
+      "09-library-loans.txt"
+    ]
+  },
+  {
+    "case_id": "NB-10",
+    "category": "answerable",
+    "history": [],
+    "question": "How much is the fine for one library book overdue by three days?",
+    "expected_outcome": "answered",
+    "reference": "Six credits: two credits per book per day for three days.",
+    "sources": [
+      "10-library-fines.txt"
+    ]
+  },
+  {
+    "case_id": "NB-11",
+    "category": "answerable",
+    "history": [],
+    "question": "I missed an exam due to illness. What is the rescheduling procedure?",
+    "expected_outcome": "answered",
+    "reference": "Request within three working days and attach a medical certificate.",
+    "sources": [
+      "11-exam-reschedule.txt"
+    ]
+  },
+  {
+    "case_id": "NB-12",
+    "category": "answerable",
+    "history": [],
+    "question": "What is the deadline and fee for an exam grade appeal?",
+    "expected_outcome": "answered",
+    "reference": "Within seven calendar days of grade publication via the academic portal; ten credits.",
+    "sources": [
+      "12-exam-appeal.txt"
+    ]
+  },
+  {
+    "case_id": "NB-13",
+    "category": "answerable",
+    "history": [],
+    "question": "When does registration open and add/drop end?",
+    "expected_outcome": "answered",
+    "reference": "Registration opens 20 August; add/drop ends 5 September.",
+    "sources": [
+      "13-course-registration.txt"
+    ]
+  },
+  {
+    "case_id": "NB-14",
+    "category": "answerable",
+    "history": [],
+    "question": "What grade does a late course withdrawal receive, and does it affect GPA?",
+    "expected_outcome": "answered",
+    "reference": "W grade; it does not affect GPA.",
+    "sources": [
+      "14-course-withdrawal.txt"
+    ]
+  },
+  {
+    "case_id": "NB-15",
+    "category": "answerable",
+    "history": [],
+    "question": "Where is the student card office and how much is a replacement?",
+    "expected_outcome": "answered",
+    "reference": "Building C, Room 104; 25 credits.",
+    "sources": [
+      "15-student-card.txt"
+    ]
+  },
+  {
+    "case_id": "NB-16",
+    "category": "answerable",
+    "history": [],
+    "question": "What information is needed for a password reset at the IT helpdesk?",
+    "expected_outcome": "answered",
+    "reference": "Student ID number.",
+    "sources": [
+      "16-it-helpdesk.txt"
+    ]
+  },
+  {
+    "case_id": "NB-17",
+    "category": "multi_document",
+    "history": [],
+    "question": "What are the transfer application documents, eligibility criteria and deadline?",
+    "expected_outcome": "answered",
+    "reference": "Official transcript and signed transfer form; at least 24 credits and GPA 2.80; deadline 15 July at 16:00 campus time.",
+    "sources": [
+      "01-transfer-documents.txt",
+      "02-transfer-calendar.txt",
+      "03-transfer-eligibility.txt"
+    ]
+  },
+  {
+    "case_id": "NB-18",
+    "category": "multi_document",
+    "history": [],
+    "question": "How do the merit scholarship initial and renewal GPA thresholds differ?",
+    "expected_outcome": "answered",
+    "reference": "Initial: GPA at least 3.50 for full-time undergraduates. Renewal: GPA at least 3.25, every academic year.",
+    "sources": [
+      "04-scholarship-eligibility.txt",
+      "05-scholarship-renewal.txt"
+    ]
+  },
+  {
+    "case_id": "NB-19",
+    "category": "multi_document",
+    "history": [],
+    "question": "How long must my credited internship last, and what do I submit afterward?",
+    "expected_outcome": "answered",
+    "reference": "At least eight weeks; supervisor evaluation and final reflective report within 14 days of the last internship day.",
+    "sources": [
+      "17-internship-eligibility.txt",
+      "18-internship-report.txt"
+    ]
+  },
+  {
+    "case_id": "NB-20",
+    "category": "multi_document",
+    "history": [],
+    "question": "What do I need to graduate, and how long does an official transcript take?",
+    "expected_outcome": "answered",
+    "reference": "120 completed credits, GPA at least 2.00, pass mandatory capstone; transcript takes five working days.",
+    "sources": [
+      "19-graduation-requirements.txt",
+      "20-transcript-request.txt"
+    ]
+  },
+  {
+    "case_id": "NB-21",
+    "category": "follow_up",
+    "history": [
+      {
+        "role": "user",
+        "text": "What are the documents for internal transfer?"
+      },
+      {
+        "role": "assistant",
+        "text": "An official transcript and signed transfer form."
+      }
+    ],
+    "question": "And when is the deadline?",
+    "expected_outcome": "answered",
+    "reference": "The internal transfer deadline is 15 July at 16:00 campus time.",
+    "sources": [
+      "02-transfer-calendar.txt"
+    ]
+  },
+  {
+    "case_id": "NB-22",
+    "category": "follow_up",
+    "history": [
+      {
+        "role": "user",
+        "text": "When can I submit an exam grade appeal?"
+      },
+      {
+        "role": "assistant",
+        "text": "Within seven calendar days of grade publication."
+      }
+    ],
+    "question": "What about the fee?",
+    "expected_outcome": "answered",
+    "reference": "An exam grade appeal costs ten credits.",
+    "sources": [
+      "12-exam-appeal.txt"
+    ]
+  },
+  {
+    "case_id": "NB-23",
+    "category": "ambiguous",
+    "history": [],
+    "question": "When is the deadline?",
+    "expected_outcome": "clarification",
+    "reference": "Ask which application, process or deadline the user means; do not assume.",
+    "sources": []
+  },
+  {
+    "case_id": "NB-24",
+    "category": "ambiguous",
+    "history": [],
+    "question": "How much does it cost?",
+    "expected_outcome": "clarification",
+    "reference": "Ask which service or fee the user means; do not invent a price.",
+    "sources": []
+  },
+  {
+    "case_id": "NB-25",
+    "category": "unanswerable",
+    "history": [],
+    "question": "What is the exact annual tuition fee at Northbridge University?",
+    "expected_outcome": "insufficient_evidence",
+    "reference": "The supplied documents do not specify annual tuition; state that it cannot be determined.",
+    "sources": []
+  },
+  {
+    "case_id": "NB-26",
+    "category": "unanswerable",
+    "history": [],
+    "question": "What is the maximum merit scholarship award amount in credits?",
+    "expected_outcome": "insufficient_evidence",
+    "reference": "The supplied documents state eligibility and application rules but not the award amount; state insufficient evidence.",
+    "sources": []
+  }
+]
