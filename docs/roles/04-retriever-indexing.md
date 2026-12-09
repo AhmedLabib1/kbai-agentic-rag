@@ -22,7 +22,46 @@ Member 1 consumes the document port. Member 5 consumes hits. Members 6–8 rely 
 
 ## First local test
 
-From the repository root, run `python -m unittest tests.test_member_04 -v`. This checks the example wire format. Add behavioral tests there as you implement the role. The initial agent methods raise `NotImplementedError`.
+Install the PDF parser and pretrained model client with
+`python -m pip install -r kbai/indexing/requirements.txt`. The first ingestion
+loads `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` from the
+local Hugging Face cache or downloads it. Text-based PDFs preserve original
+page numbers. Scanned PDFs require a text layer.
+
+### Connect the index to the supervisor
+
+```python
+from pathlib import Path
+from kbai.agents.retriever import RetrieverAgent, register_search
+from kbai.contracts import default_settings, new_state
+from kbai.indexing.store import LocalKnowledgeBase
+from kbai.tools import ToolRegistry
+
+index = LocalKnowledgeBase(Path(".local/index.sqlite3"))
+for source in Path("examples/documents").glob("*.txt"):
+    index.ingest(source.name, source.read_bytes(), default_settings())
+
+tools = ToolRegistry()
+register_search(tools, index)
+agent = RetrieverAgent(tools)
+result = agent.execute(new_state("example", "transfer deadline"))
+print(result["hits"][0])
+```
+
+Reuse the registry and index across turns. A rewrite supplies the active
+queries when present, followed by the planner's batch or the original question.
+The supervisor owns state updates and clears stale query results on retries.
+For a valid search with no matches, the agent returns an empty hits list.
+Keyword mode uses BM25, semantic mode uses cosine, and hybrid mode uses
+reciprocal rank fusion (constant 60). Each chunk retains its best per-query
+score and its matched queries before the final Top-K. Ties use chunk ID order.
+SQLite persists source bytes, passages, and model-tagged vectors. Older
+text-only indexes acquire vectors on their first semantic or hybrid search.
+
+From the repository root, run `python -m unittest tests.test_member_04 -v`.
+These offline tests check the wire format, document lifecycle, PDF pages,
+agent integration, ranking and vector persistence. They inject a small
+deterministic encoder for repeatable results. The example above uses the real model.
 
 Use [the shared example](../../examples/knowledge_turn.json) as sample input. [The contract guide](../CONTRACTS.md) covers field semantics, retry ownership and IDs.
 
