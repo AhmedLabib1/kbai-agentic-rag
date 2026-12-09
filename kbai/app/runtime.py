@@ -69,13 +69,11 @@ def create_application(index=None, memory=None, evaluator=None, workers=None):
     tools = ToolRegistry()
     register_search(tools, index)
     if workers is None:
-        from kbai.agents import grader
-        if hasattr(grader, "LLMBatchEvidenceEvaluator"):
-            from kbai.llm import chat
-            grading = GraderAgent(batch_evaluator=grader.LLMBatchEvidenceEvaluator(chat))
-        else:
-            grading = GraderAgent()
-        agents = [RouterAgent(), PlannerAgent(), QueryRewriterAgent(), RerankerAgent(),
+        from kbai.agents.grader import LLMBatchEvidenceEvaluator
+        from kbai.llm import chat
+
+        grading = GraderAgent(batch_evaluator=LLMBatchEvidenceEvaluator(chat))
+        agents = [RouterAgent(), PlannerAgent(), QueryRewriterAgent(chat), RerankerAgent(),
                   grading, GeneratorAgent(), VerifierAgent()]
         workers = {agent.name: agent for agent in agents}
     workers = {**workers, "retriever": RetrieverAgent(tools)}
